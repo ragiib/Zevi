@@ -44,3 +44,16 @@
 
 9. **Audit log redaction strategy**
    - `AuditService.write` recursively redacts keys matching `/password|token|secret|otp/i` or `code`-suffixed sensitive keys (`code`, `otpCode`, `emailCode`, `deliveryCode`, `auth_code`) while preserving diagnostic enum fields (`reasonCode`, `statusCode`, `errorCode`).
+
+10. **Cross-platform Node scripts, secret scanning, and GitHub Actions pinning**
+
+- `scripts/with-test-env.mjs`, `scripts/health-check.mjs`, `scripts/scan-secrets.mjs`, and `scripts/verify.mjs` use built-in Node.js APIs (`node:child_process`, `node:fs`, `fetch`) instead of shell-specific `VAR=value` syntax or `curl`, so every script works identically in Windows PowerShell and bash without adding extra runtime dependencies.
+- CI runs `gitleaks/gitleaks-action@v2` (open-source secret & git-history scanner) alongside `pnpm scan:secrets`.
+- Third-party GitHub Actions (`actions/checkout@v4`, `gitleaks/gitleaks-action@v2`, `pnpm/action-setup@v4`, `actions/setup-node@v4`) are pinned to major version tags because full commit SHAs could not be verified without network git lookups.
+- `.gitattributes` enforces `* text=auto eol=lf` (with binary rules for images and fonts) and `.prettierrc` enforces `"endOfLine": "lf"` to prevent Windows CRLF noise across diffs.
+
+10. **Cross-platform Node scripts, secret scanning, and GitHub Actions pinning**
+   - `scripts/with-test-env.mjs`, `scripts/health-check.mjs`, `scripts/scan-secrets.mjs`, and `scripts/verify.mjs` use built-in Node.js APIs (`node:child_process`, `node:fs`, `fetch`) instead of shell-specific `VAR=value` syntax or `curl`, so every script works identically in Windows PowerShell and bash without adding extra runtime dependencies.
+   - CI runs `gitleaks/gitleaks-action@v2` (open-source secret & git-history scanner) alongside `pnpm scan:secrets`.
+   - Third-party GitHub Actions (`actions/checkout@v4`, `gitleaks/gitleaks-action@v2`, `pnpm/action-setup@v4`, `actions/setup-node@v4`) are pinned to major version tags because full commit SHAs could not be verified without network git lookups.
+   - `.gitattributes` enforces `* text=auto eol=lf` (with binary rules for images and fonts) and `.prettierrc` enforces `"endOfLine": "lf"` to prevent Windows CRLF noise across diffs.

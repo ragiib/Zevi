@@ -9,10 +9,15 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && eslint scripts",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:unit": "turbo run test:unit",
+    "test:integration": "node scripts/with-test-env.mjs pnpm --filter api exec jest --config jest.config.cjs --testPathPatterns=integration",
+    "db:test:migrate": "node scripts/with-test-env.mjs pnpm --filter api prisma:migrate:deploy",
+    "health:check": "node scripts/health-check.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "verify": "node scripts/verify.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

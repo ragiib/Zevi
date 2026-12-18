@@ -12,6 +12,14 @@ Production foundation monorepo (NestJS API + pg-boss worker, PostgreSQL + PostGI
 
 1. Copy the environment template and adjust values if needed (never commit `.env`):
 
+   **PowerShell (Windows):**
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   **bash (macOS / Linux):**
+
    ```bash
    cp .env.example .env
    ```
@@ -37,13 +45,14 @@ Start the local PostGIS database (creates both `zevi` and `zevi_test` databases 
 docker compose up -d
 ```
 
-Apply all migrations:
+Apply migrations to the development database and test database:
 
 ```bash
 pnpm --filter api prisma:migrate:deploy
+pnpm db:test:migrate
 ```
 
-Seed default platform settings (idempotent — safe to run repeatedly):
+Seed default platform settings into the development database (idempotent — safe to run repeatedly):
 
 ```bash
 pnpm --filter api db:seed
@@ -51,12 +60,18 @@ pnpm --filter api db:seed
 
 ## Running the API and Worker
 
-Both processes run from the same built codebase (`apps/api`):
+Both processes run from the same built codebase (`apps/api`). Ensure `.env` exists before starting:
 
 - **HTTP API server** (global prefix `/v1`, health endpoints at `/v1/health/live` and `/v1/health/ready`):
 
   ```bash
   pnpm --filter api start:server
+  ```
+
+- **Verify server readiness** (works identically in PowerShell and bash, no `curl` required):
+
+  ```bash
+  pnpm health:check
   ```
 
 - **Background job worker** (`pg-boss`, includes `system.heartbeat` every minute):
@@ -65,7 +80,7 @@ Both processes run from the same built codebase (`apps/api`):
   pnpm --filter api start:worker
   ```
 
-## Running tests, lint, and typecheck
+## Running tests, lint, secret scan, and full verification
 
 - **Unit tests (no database required)**:
 
@@ -73,25 +88,31 @@ Both processes run from the same built codebase (`apps/api`):
   pnpm test:unit
   ```
 
-- **All tests (includes `apps/api` PostgreSQL + PostGIS integration tests)**:
-
-  Set `DATABASE_URL` to your test database (`zevi_test`) and ensure migrations are applied first:
+- **Integration tests (PostgreSQL + PostGIS test database)**:
 
   ```bash
-  DATABASE_URL=postgresql://postgres:postgres@localhost:5432/zevi_test?schema=public pnpm --filter api prisma:migrate:deploy
-  DATABASE_URL=postgresql://postgres:postgres@localhost:5432/zevi_test?schema=public CORS_ORIGINS=http://localhost:3000 pnpm test
+  pnpm db:test:migrate
+  pnpm test:integration
   ```
 
-- **Lint & typecheck**:
+- **Lint, typecheck, formatting, and secret scan**:
 
   ```bash
   pnpm lint
   pnpm typecheck
+  pnpm format:check
+  pnpm scan:secrets
+  ```
+
+- **Full verification pipeline** (lint, typecheck, build, unit tests, integration tests, secret scan, `pnpm audit --audit-level=high`):
+
+  ```bash
+  pnpm verify
   ```
 
 ## Common problems
 
 - **Startup fails with `Invalid environment configuration`**: Ensure `.env` exists (copied from `.env.example`) and `DATABASE_URL` and `CORS_ORIGINS` are valid. The API intentionally refuses to boot with missing or malformed configuration.
-- **`GET /v1/health/ready` returns `503`**: Verify PostgreSQL is running (`docker compose ps`) and migrations (`202612180001_enable_extensions`) have been applied so PostGIS is enabled.
-- **Port `5432` already in use**: Stop any conflicting local PostgreSQL instance or set `POSTGRES_PORT` in `.env` and update `DATABASE_URL` accordingly.
+- **`pnpm health:check` or `GET /v1/health/ready` returns `503`**: Verify PostgreSQL is running (`docker compose ps`) and migrations (`202612180001_enable_extensions`) have been applied so PostGIS is enabled.
+- **Port `5432` already in use**: Stop any conflicting local PostgreSQL instance or set `POSTGRES_PORT` in `.env` and update `DATABASE_URL` / `TEST_DATABASE_URL` accordingly.
 - **`pnpm` build scripts skipped**: Run `pnpm install` from the repo root so `onlyBuiltDependencies` executes Prisma and esbuild setup scripts.

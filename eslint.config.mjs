@@ -15,6 +15,15 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        process: 'readonly',
+        fetch: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       'no-console': 'error',
       '@typescript-eslint/no-explicit-any': 'error',

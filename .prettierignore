@@ -4,7 +4,7 @@ coverage/
 .turbo/
 pnpm-lock.yaml
 apps/api/prisma/migrations/
-docs/1. Product Requirements Document (PRD).md
-docs/2. Business Rules Specification.md
-docs/3. System Architecture and Database Design.md
-docs/4. Development Roadmap and Task Breakdown.md
+docs/PRD.md
+docs/BUSINESS_RULES.md
+docs/ARCHITECTURE.md
+docs/ROADMAP.md

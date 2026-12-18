@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, Typecheck, Migrate, Test, Audit
+    name: Lint, Typecheck, Migrate, Test, Secret Scan, Audit
     runs-on: ubuntu-latest
 
     services:
@@ -44,6 +44,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository and git history for secrets (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -56,6 +63,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Run local secret scan
+        run: pnpm scan:secrets
 
       - name: Generate Prisma Client
         run: pnpm --filter api prisma:generate
@@ -70,7 +80,7 @@ jobs:
         run: pnpm build
 
       - name: Apply Prisma migrations against empty database
-        run: pnpm --filter api prisma:migrate:deploy
+        run: pnpm db:test:migrate
 
       - name: Run idempotent seed script twice
         run: |

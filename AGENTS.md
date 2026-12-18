@@ -84,3 +84,7 @@ Online payments, live rider map, medicines and other categories, meat and fish, 
 ## 11. Definition of done
 
 A task is done only when: the acceptance criteria in the prompt are met; tests pass locally and in CI; no hardcoded business values; no secrets or personal data in logs; migrations clean from empty; `PROGRESS.md` updated; and the final report is complete and honest. If any item is not satisfied, say so plainly instead of reporting success.
+
+## 12. Git
+
+The owner performs all git changes. The agent works on `main` and never runs git commands that modify the repository or remote (add, commit, push, pull, checkout, branch, merge, rebase, stash, reset, restore, clean, tag, config, or any gh command). Read-only commands (status, diff, log, check-ignore) are allowed. At the end of each task: list changed files, confirm no secrets are staged-able, and propose a commit message. Do not commit.
