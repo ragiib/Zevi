@@ -1,0 +1,83 @@
+{
+  "common": {
+    "appName": "Local Market & Delivery",
+    "currencySymbol": "₹",
+    "cashOnDelivery": "Cash on Delivery",
+    "onlinePayment": "Online Payment",
+    "onlinePaymentComingSoon": "Online payment (coming soon)",
+    "itemCount": "{count, plural, =0 {No items} one {# item} other {# items}}",
+    "shopCount": "{count, plural, =0 {No shops} one {# shop} other {# shops}}",
+    "minuteCount": "{count, plural, one {# minute} other {# minutes}}",
+    "languageBn": "বাংলা",
+    "languageEn": "English"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "googleSignIn": "Sign in with Google",
+    "emailCodeSignIn": "Sign in with email code",
+    "sessionExpired": "Your session has expired. Please sign in again."
+  },
+  "errors": {
+    "VALIDATION_ERROR": "The submitted details are invalid. Please check and try again.",
+    "INTERNAL_ERROR": "An unexpected server error occurred. Please try again later.",
+    "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again shortly.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "NOT_FOUND": "The requested resource was not found.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "CONFLICT": "The record was modified elsewhere. Please refresh and try again.",
+    "BAD_REQUEST": "The request could not be processed.",
+    "ONLINE_PAYMENT_DISABLED": "Online payment is not enabled yet. Please use Cash on Delivery."
+  },
+  "order-status": {
+    "PENDING_SHOP_ACCEPTANCE": "Waiting for shop confirmation",
+    "ACCEPTED": "Accepted by shop",
+    "PREPARING": "Being packed and prepared",
+    "READY": "Ready for pickup",
+    "AWAITING_RIDER": "Finding a delivery rider",
+    "RIDER_ASSIGNED": "Rider assigned",
+    "OUT_FOR_DELIVERY": "Out for delivery",
+    "DELIVERED": "Delivered",
+    "REJECTED": "Declined by shop",
+    "TIMED_OUT": "Shop did not respond in time",
+    "CANCELLED_BY_CUSTOMER": "Cancelled by you",
+    "CANCELLED_BY_SHOP": "Cancelled by shop",
+    "CANCELLED_BY_ADMIN": "Cancelled by support",
+    "DELIVERY_FAILED": "Delivery could not be completed",
+    "UNFULFILLABLE": "Could not be fulfilled by nearby shops"
+  },
+  "delivery-status": {
+    "OPEN": "Waiting for a rider",
+    "ASSIGNED": "Rider assigned",
+    "PICKED_UP": "Picked up from shop",
+    "DELIVERED": "Delivered to customer",
+    "FAILED": "Delivery failed",
+    "RETURNED": "Returned to shop",
+    "CANCELLED": "Delivery cancelled"
+  },
+  "shop": {
+    "acceptOrder": "Accept order",
+    "rejectOrder": "Reject order",
+    "markReady": "Mark as ready",
+    "selfDeliveryMode": "Shop self-delivery",
+    "platformDeliveryMode": "Platform rider"
+  },
+  "rider": {
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "acceptJob": "Accept delivery job",
+    "enterDeliveryCode": "Enter the customer's 4-digit delivery code",
+    "cashLimitWarning": "Your cash-in-hand limit is nearly full. Please deposit cash soon."
+  },
+  "admin": {
+    "dashboardTitle": "Admin Dashboard",
+    "settingsUpdated": "Settings updated successfully.",
+    "auditLogTitle": "Audit Log"
+  },
+  "notifications": {
+    "orderPlacedTitle": "Order placed",
+    "orderPlacedBody": "Your order has been sent to the shop.",
+    "orderDeliveredTitle": "Order delivered",
+    "orderDeliveredBody": "Thank you for ordering! Your delivery is complete."
+  }
+}

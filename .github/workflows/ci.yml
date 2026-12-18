@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Migrate, Test, Audit
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zevi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d zevi_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      PORT: 3001
+      LOG_LEVEL: warn
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zevi_test?schema=public
+      CORS_ORIGINS: http://localhost:3000
+      BODY_LIMIT: 1mb
+      RATE_LIMIT_TTL_MS: 60000
+      RATE_LIMIT_LIMIT: 100
+      PG_BOSS_SCHEMA: pgboss
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter api prisma:generate
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build all workspaces
+        run: pnpm build
+
+      - name: Apply Prisma migrations against empty database
+        run: pnpm --filter api prisma:migrate:deploy
+
+      - name: Run idempotent seed script twice
+        run: |
+          pnpm --filter api db:seed
+          pnpm --filter api db:seed
+
+      - name: Run all unit and integration tests
+        run: pnpm test
+
+      - name: Audit dependencies (fail on high or critical)
+        run: pnpm audit --audit-level=high

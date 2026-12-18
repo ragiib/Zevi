@@ -1,0 +1,29 @@
+{
+  "name": "@zevi/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./messages/bn.json": "./src/messages/bn.json",
+    "./messages/en.json": "./src/messages/en.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "intl-messageformat": "^10.7.16"
+  },
+  "devDependencies": {
+    "@zevi/shared": "workspace:*",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Setting {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key       String   @db.Text
+  scopeType String   @default("GLOBAL") @map("scope_type") @db.Text
+  scopeId   String?  @map("scope_id") @db.Uuid
+  value     Json     @db.JsonB
+  version   Int      @default(1)
+  // TODO(task-2): add FK to users
+  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([key, scopeType, scopeId], map: "settings_key_scope_type_scope_id_key")
+  @@map("settings")
+}
+
+model SettingsHistory {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  settingKey String   @map("setting_key") @db.Text
+  scopeType  String   @map("scope_type") @db.Text
+  scopeId    String?  @map("scope_id") @db.Uuid
+  oldValue   Json?    @map("old_value") @db.JsonB
+  newValue   Json     @map("new_value") @db.JsonB
+  version    Int
+  // TODO(task-2): add FK to users
+  changedBy  String?  @map("changed_by") @db.Uuid
+  reason     String?  @db.Text
+  changedAt  DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([settingKey, scopeType, scopeId, version], map: "settings_history_lookup_idx")
+  @@map("settings_history")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // TODO(task-2): add FK to users
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String   @db.Text
+  entity    String   @db.Text
+  entityId  String   @map("entity_id") @db.Text
+  before    Json?    @db.JsonB
+  after     Json?    @db.JsonB
+  ip        String?  @db.Text
+  requestId String?  @map("request_id") @db.Text
+  at        DateTime @default(now()) @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([entity, entityId], map: "audit_logs_entity_idx")
+  @@index([actorId], map: "audit_logs_actor_idx")
+  @@index([at], map: "audit_logs_at_idx")
+  @@map("audit_logs")
+}

@@ -1,0 +1,8 @@
+{
+  "notes": "Native Bengali speaker review queue for Hooghly/West Bengal colloquial phrasing.",
+  "keys": [
+    "common.appName_review",
+    "order-status.UNFULFILLABLE_review",
+    "rider.cashLimitWarning_review"
+  ]
+}
